@@ -972,7 +972,7 @@ const CorridorDecorations = ({
                     'frame-2',
 
                 image:
-                    '/textures/corridor/rysuneknaobrazek3.webp',
+                    '/textures/corridor/rysuneknaobrazek3.png',
 
                 imageWidth:
                     1.7,
