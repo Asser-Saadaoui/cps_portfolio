@@ -1,6 +1,6 @@
 import { useRef, useState, useMemo, useEffect, forwardRef, useImperativeHandle, memo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Text, useTexture, Float, PositionalAudio } from '@react-three/drei';
+import { Text, useTexture, PositionalAudio } from '@react-three/drei';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { Observer } from 'gsap/all';
@@ -12,7 +12,6 @@ import PaperMaterial from './PaperMaterial';
 import GalleryClouds from './GalleryClouds';
 import { useAudio } from '../../../../context/AudioManager';
 import { usePaintMaterial } from './usePaintMaterial';
-import { useGalleryProjects } from '../../../../hooks/useSanityData';
 
 // Reusable Vector3 to avoid allocations in useFrame
 const _tempScale = new THREE.Vector3();
@@ -33,48 +32,35 @@ export const GALLERY_INTERACTION_AUDIO_SETTINGS = {
     rolloff: 2        // How fast the sound fades away (exponential)
 };
 
-// Define the unique projects and their textures
-const FALLBACK_PROJECTS = [
+// CPS events shown on the clothesline
+const CPS_EVENTS = [
     {
-        id: 'monetune',
-        title: 'MONETUNE',
-        front: '/textures/gallery/monetuneprzod.webp',
-        painted: '/textures/gallery/monetuneprzod_painted.webp',
-        url: 'https://monetune.pl',
-        description: 'MoneTune is a step-by-step blueprint that teaches beginners how to generate passive income using AI-created music. Without any musical skills, you will learn how to easily produce professional tracks, publish them on platforms like Spotify, and monetize your digital assets.',
-        techStack: ['/textures/gallery/wordpresslogo.webp', '/textures/gallery/elementorlogo.webp', '/textures/gallery/phplogo.webp', '/textures/gallery/csslogo.webp']
+        id: 'cps-first-camp',
+        title: 'CPS FIRST CAMP',
+        front: '/textures/gallery/cps_first_camp.webp',
+        description: 'The first CPS camp brought our members together through activities, teamwork and unforgettable moments.',
+        titleFontSize: 0.18
     },
     {
-        id: 'timber',
-        title: 'TIMBERKITTY',
-        front: '/textures/gallery/timberkittyprzod.webp',
-        painted: '/textures/gallery/timberkittyprzod_painted.webp',
-        url: 'https://timberkitty.netlify.app',
-        description: 'TimberKitty is an addictive, free-to-play browser arcade game built in pure JavaScript. Players control a lumberjack cat to chop wood, save birds, complete daily missions, and compete on global leaderboards.',
-        techStack: ['/textures/gallery/jslogo.webp', '/textures/gallery/htmllogo.webp', '/textures/gallery/csslogo.webp', '/textures/gallery/firebaselogo.webp']
+        id: 'cps-second-camp',
+        title: 'CPS SECOND CAMP',
+        front: '/textures/gallery/cps_second_camp.webp',
+        description: 'The second CPS camp continued the adventure, strengthening friendships, teamwork and the CPS family spirit.',
+        titleFontSize: 0.18
     },
     {
-        id: 'young',
-        title: 'YOUNG MULTI',
-        front: '/textures/gallery/youngmultiprzod.webp',
-        painted: '/textures/gallery/youngmultiprzod_painted.webp',
-        url: 'https://young-multi-strona.netlify.app',
-        description: 'A sleek, modern concept website dedicated to the Polish rapper and creator Young Multi. It serves as a promotional landing page designed to highlight his personal brand, music, and online presence.',
-        techStack: ['/textures/gallery/reactlogo.webp', '/textures/gallery/tailwindlogo.webp', '/textures/gallery/htmllogo.webp', '/textures/gallery/netlifylogo.webp']
-    },
-    {
-        id: 'bio',
-        title: 'BIO',
-        front: '/textures/gallery/bioprzod.webp',
-        painted: '/textures/gallery/bioprzod_painted.webp',
-        url: 'https://tomkingbio.netlify.app',
-        description: 'A fast, modern personal bio page serving as a central hub for my digital footprint. It showcases my latest coding projects, web development services, YouTube videos, and recommended music artists.',
-        techStack: ['/textures/gallery/htmllogo.webp', '/textures/gallery/csslogo.webp', '/textures/gallery/jslogo.webp', '/textures/gallery/netlifylogo.webp']
-    },
+        id: 'tribute-cleaning-ladies',
+        title: 'TRIBUTE TO CLEANING LADIES',
+        front: '/textures/gallery/tribute_cleaning_ladies.webp',
+        description: 'A CPS initiative dedicated to thanking and celebrating the cleaning ladies of ENSI for their daily contribution to our community.',
+        titleFontSize: 0.13
+    }
 ];
 
-const PROJECT_COUNT = 10; // Keep the count for the infinite scroll feel
-const GAP = 2.5;
+// Exactly three event cards, evenly spread across the clothesline.
+// The modulo positioning logic still lets the three cards loop while scrolling.
+const PROJECT_COUNT = 3;
+const GAP = 6.0;
 
 // Zmień te wartości aby dopasować proporcje ptaka (legacy ratio 1.41)
 const BIRD_WIDTH = 0.49;
@@ -86,7 +72,7 @@ const BIRD_HEIGHT = 0.35;
 const RIGHT_CROP_AMOUNT = 0.2;
 
 const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
-    const { openOverlay, isTeleporting } = useScene();
+    const { isTeleporting } = useScene();
     const { showTutorial, unlockAchievement, hidePopup } = useAchievements();
     const { globalVolume, isMuted } = useAudio();
     const effectiveVolume = isMuted ? 0 : AUDIO_SETTINGS.volume * globalVolume;
@@ -99,7 +85,6 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, [effectiveVolume]);
 
     const groupRef = useRef();
-    const [scrollOffset, setScrollOffset] = useState(0);
     const targetScroll = useRef(0);
     const currentScroll = useRef(0);
     const [selectedCard, setSelectedCard] = useState(null);
@@ -199,8 +184,6 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     });
 
     // Config
-    const BALCONY_WIDTH = 5;
-    const BALCONY_DEPTH = 3;
     const RAILING_HEIGHT = 1.25; // Legacy ratio 20/(7 segments * 2.287)
 
     // --- TEXTURES AND RESPONSIVENESS ---
@@ -208,9 +191,9 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // We use matchMedia('(hover: hover)') to detect devices with a cursor/hover capability
     const [canHover, setCanHover] = useState(() => typeof window !== 'undefined' ? window.matchMedia('(hover: hover)').matches : true);
 
-    // Pobieranie danych z Sanity.io (fallback do starych danych)
-    const sanityProjects = useGalleryProjects();
-    const activeProjects = sanityProjects || FALLBACK_PROJECTS;
+    // CPS events are controlled locally in this file.
+    // Sanity is intentionally bypassed so it cannot overwrite the three event cards.
+    const activeProjects = CPS_EVENTS;
 
     useEffect(() => {
         const mq = window.matchMedia('(hover: hover)');
@@ -219,7 +202,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         return () => mq.removeEventListener('change', handleHoverChange);
     }, []);
 
-    // Load all project front textures in a flat array
+    // Load all event front textures in a flat array
     const textureUrls = activeProjects.map(p => p.front);
     const projectTextures = useTexture(textureUrls);
 
@@ -227,73 +210,54 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     const paintedUrls = activeProjects.map(p => (canHover && p.painted) ? p.painted : p.front);
     const paintedTextures = useTexture(paintedUrls);
 
-    // Load the universal back texture and the button texture conditionally
-    const backTextureRaw = useTexture(canHover ? '/textures/gallery/tylkartki_painted.webp' : '/textures/gallery/tylkartki.webp');
-    const overlayTextureRaw = useTexture(canHover ? '/textures/gallery/przyciskdotylukartki_painted.webp' : '/textures/gallery/przyciskdotylukartki.webp');
+    // Universal back texture for the event cards.
+    const backTextureRaw = useTexture(
+        canHover
+            ? '/textures/gallery/tylkartki_painted.webp'
+            : '/textures/gallery/tylkartki.webp'
+    );
 
-    // Preload tech stack logos to prevent stuttering on first flip
-    // We use the same conditional logic: painted on desktop, regular on touch
-    const allLogos = useMemo(() => {
-        const names = [
-            'csslogo', 'elementorlogo', 'firebaselogo', 'htmllogo',
-            'jslogo', 'netlifylogo', 'phplogo', 'reactlogo',
-            'tailwindlogo', 'wordpresslogo'
-        ];
-        return names.map(name => {
-            if (!canHover) return `/textures/gallery/${name}.webp`;
-            if (name === 'csslogo') return `/textures/gallery/css3logo_painted.webp`;
-            return `/textures/gallery/${name}_painted.webp`;
-        });
-    }, [canHover]);
-    
-    useTexture(allLogos);
-
-    // Construct the full list of projects (repeated) with textures attached
+    // Construct the three CPS event cards with their loaded textures attached.
     const projects = useMemo(() => {
         return Array.from({ length: PROJECT_COUNT }).map((_, i) => {
             const projectIndex = i % activeProjects.length;
             const projectData = activeProjects[projectIndex];
 
-            // Extract front texture
             const frontTex = projectTextures[projectIndex];
             const paintedTex = paintedTextures[projectIndex];
 
-            // Configure textures
             if (frontTex) {
                 frontTex.colorSpace = THREE.SRGBColorSpace;
-                // frontTex.encoding = THREE.sRGBEncoding;
             }
+
             if (paintedTex) {
                 paintedTex.colorSpace = THREE.SRGBColorSpace;
             }
+
             if (backTextureRaw) {
                 backTextureRaw.colorSpace = THREE.SRGBColorSpace;
             }
-            if (overlayTextureRaw) {
-                overlayTextureRaw.colorSpace = THREE.SRGBColorSpace;
-            }
-
-            // Map tech stack logos to the correct version (painted or regular)
-            const techStack = projectData.techStack.map(path => {
-                if (!canHover) return path; // Keep regular
-                const name = path.split('/').pop().replace('.webp', '');
-                if (name === 'csslogo') return '/textures/gallery/css3logo_painted.webp';
-                return `/textures/gallery/${name}_painted.webp`;
-            });
 
             return {
                 ...projectData,
                 index: i,
                 frontTexture: frontTex,
-                paintedTexture: (paintedTex !== frontTex && canHover) ? paintedTex : null,
-                backTexture: backTextureRaw,
-                buttonTexture: overlayTextureRaw,
-                techStack: techStack
+                paintedTexture:
+                    paintedTex !== frontTex && canHover
+                        ? paintedTex
+                        : null,
+                backTexture: backTextureRaw
             };
         });
-    }, [projectTextures, backTextureRaw, overlayTextureRaw]);
+    }, [
+        activeProjects,
+        projectTextures,
+        paintedTextures,
+        backTextureRaw,
+        canHover
+    ]);
 
-    // Function to scroll to a specific project index
+    // Function to scroll to a specific event card
     const scrollToIndex = (index, onComplete) => {
         const totalWidth = PROJECT_COUNT * GAP;
         const targetScrollValue = index * GAP;
@@ -505,7 +469,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 <group position={[0, 1.6, -4]}>
                     <mesh geometry={ropeGeometry} material={materials.rope} />
 
-                    {/* Proj Cards */}
+                    {/* CPS Event Cards */}
                     {projects.map((project, i) => (
                         <ProjectCard
                             key={i}
@@ -686,21 +650,16 @@ const FlyingBird = ({ texture }) => {
     );
 };
 
-// Sub-component for individual project cards
+// Sub-component for individual CPS event cards
 const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, currentScroll, materials, curve, isSelected, scrollToIndex, onClick, isMobile, isTransitioning, paintProgress, roomOrigin }, ref) => {
     const cardRef = useRef();
     const paperRef = useRef(); // Ref for the moving part (Paper)
     const materialRef = useRef();
     const textRef = useRef(); // Ref for the text that sticks to the paper
-    const buttonGroupRef = useRef(); // Ref for the interactive back button
     const detailsGroupRef = useRef(); // Ref for the project details on the back
-    const techStackGroupRef = useRef(); // Ref for the tech stack section on the back
     const detailsTextRef1 = useRef();
     const detailsTextRef2 = useRef();
-    const techTextRef = useRef();
-    const openTextRef = useRef();
     const [hovered, setHovered] = useState(false);
-    const [btnHovered, setBtnHovered] = useState(false);
     const [isAnimating, setIsAnimating] = useState(false);  // True ONLY during flip animation
     const [isScrolling, setIsScrolling] = useState(false);  // True during scroll phase
 
@@ -932,15 +891,16 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
 
     // Cursor change on hover
     useEffect(() => {
-        if (btnHovered && isSelected) {
-            document.body.style.cursor = 'pointer';
-        } else if (hovered && !isSelected) {
+        if (hovered && !isSelected) {
             document.body.style.cursor = 'pointer';
         } else {
             document.body.style.cursor = 'auto';
         }
-        return () => { document.body.style.cursor = 'auto'; };
-    }, [hovered, isSelected, btnHovered]);
+
+        return () => {
+            document.body.style.cursor = 'auto';
+        };
+    }, [hovered, isSelected]);
 
     useFrame((state) => {
         if (!cardRef.current) return;
@@ -965,8 +925,6 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 applyOpacity(textRef);
                 applyOpacity(detailsTextRef1);
                 applyOpacity(detailsTextRef2);
-                applyOpacity(techTextRef);
-                applyOpacity(openTextRef);
             }
         }
 
@@ -988,32 +946,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
             textRef.current.rotation.x = Math.atan(dz_dy);
         }
 
-        // --- Zrównaj pozycję przycisku Z z animacją pleców (TYŁ) ---
-        if (buttonGroupRef.current && materialRef.current) {
-            const y = buttonGroupRef.current.position.y;
-            const uBend = materialRef.current.bend;
-            const uWindStrength = materialRef.current.windStrength || 0;
-            const uTime = state.clock.getElapsedTime();
-
-            const bendAmount = Math.pow(y, 2.0) * uBend;
-            const totalWind = 0.02 + uWindStrength;
-            const flutter = Math.sin(uTime * 2.0 + y * 2.0) * totalWind * (1.0 + Math.abs(uBend * 3.0));
-
-            // PAMIĘTAJ! Cała płaszczyzna zgina się w przód (+Z względem rodzica).
-            // A że my jesteśmy PO ZEWNĘTRZNEJ stronie (z tyłu pleców), chcemy być ułamek za płaszczyzną, np -0.03
-            // Wcześniej omyłkowo odwróciłem znak całego równania ( -(bendAmount...) ), co odwróciło falowanie. Prawidłowo jest tak:
-            buttonGroupRef.current.position.z = bendAmount + flutter - 0.03;
-
-            // Obrót przycisku by przylegał do krzywizny, będąc po przeciwnej stronie (dodatkowe odwrócenie o Pi)
-            const dz_dy = 2.0 * y * uBend + 2.0 * Math.cos(uTime * 2.0 + y * 2.0) * totalWind * (1.0 + Math.abs(uBend * 3.0));
-            buttonGroupRef.current.rotation.x = Math.PI + Math.atan(dz_dy);
-
-            // Hover animacja powiększania dla przycisku (napis się powiększa)
-            const targetScale = btnHovered ? 1.08 : 1;
-            buttonGroupRef.current.scale.lerp(_tempScale.set(targetScale, targetScale, 1), 0.15);
-        }
-
-        // --- Zrównaj pozycję górnego opisu (PROJECT DETAILS) ---
+        // --- Keep EVENT DETAILS attached to the bending paper ---
         if (detailsGroupRef.current && materialRef.current) {
             const y = detailsGroupRef.current.position.y;
             const uBend = materialRef.current.bend;
@@ -1030,23 +963,6 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
             // Obrót
             const dz_dy = 2.0 * y * uBend + 2.0 * Math.cos(uTime * 2.0 + y * 2.0) * totalWind * (1.0 + Math.abs(uBend * 3.0));
             detailsGroupRef.current.rotation.x = Math.PI + Math.atan(dz_dy);
-        }
-
-        // --- Zrównaj pozycję sekcji Tech Stack ---
-        if (techStackGroupRef.current && materialRef.current) {
-            const y = techStackGroupRef.current.position.y;
-            const uBend = materialRef.current.bend;
-            const uWindStrength = materialRef.current.windStrength || 0;
-            const uTime = state.clock.getElapsedTime();
-
-            const bendAmount = Math.pow(y, 2.0) * uBend;
-            const totalWind = 0.02 + uWindStrength;
-            const flutter = Math.sin(uTime * 2.0 + y * 2.0) * totalWind * (1.0 + Math.abs(uBend * 3.0));
-
-            techStackGroupRef.current.position.z = bendAmount + flutter - 0.03;
-
-            const dz_dy = 2.0 * y * uBend + 2.0 * Math.cos(uTime * 2.0 + y * 2.0) * totalWind * (1.0 + Math.abs(uBend * 3.0));
-            techStackGroupRef.current.rotation.x = Math.PI + Math.atan(dz_dy);
         }
 
         // Skip position updates ONLY during flip animation, NOT during scroll
@@ -1142,64 +1058,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     />
                 </mesh>
 
-                {/* === PRZYCISK: OPEN NA PLECACH KARTKI === */}
-                <group
-                    ref={buttonGroupRef}
-                    position={[0, 0.75, 0]}
-                    rotation={[Math.PI, 0, 0]}
-                >
-                    {/* Warstwa 1: Wizualna ramka przycisku (bez eventów) */}
-                    <mesh>
-                        <planeGeometry args={[1.2, 1.2 / 3.613]} />
-                        <meshBasicMaterial color="#ffffff"
-                            map={project.buttonTexture}
-                            transparent={true}
-                            alphaTest={0.05}
-                        />
-                    </mesh>
-
-                    {/* Warstwa 2: Napis OPEN PROJECT (bez eventów) */}
-                    <Text
-                        ref={openTextRef}
-                        position={[0, 0, 0.01]}
-                        fontSize={0.11}
-                        color={btnHovered ? "#333333" : "#1c1c1c"}
-                        font="/fonts/CabinSketch-Bold.ttf"
-                        anchorX="center"
-                        anchorY="middle"
-                        fillOpacity={0} // Start hidden
-                    >
-                        OPEN PROJECT
-                    </Text>
-
-                    {/* Warstwa 3: Niewidoczny hit-area pokrywający cały przycisk - łapie WSZYSTKIE eventy */}
-                    <mesh
-                        position={[0, 0, 0.02]}
-                        onClick={(e) => {
-                            if (isSelected && !isTransitioning) {
-                                e.stopPropagation();
-                                window.open(project.url, '_blank');
-                            }
-                        }}
-                        onPointerEnter={(e) => {
-                            if (isSelected && !isTransitioning) {
-                                e.stopPropagation();
-                                setBtnHovered(true);
-                            }
-                        }}
-                        onPointerLeave={(e) => {
-                            if (isSelected && !isTransitioning) {
-                                e.stopPropagation();
-                            }
-                            setBtnHovered(false);
-                        }}
-                    >
-                        <planeGeometry args={[1.2, 1.2 / 3.613]} />
-                        <meshBasicMaterial color="#e0e0e0" transparent={true} opacity={0} />
-                    </mesh>
-                </group>
-
-                {/* === TEKST NA PLECACH KARTKI (PROJECT DETAILS) === */}
+                {/* === EVENT DETAILS ON THE BACK === */}
                 <group
                     ref={detailsGroupRef}
                     position={[0, -0.5, 0]} // Miejsce u góry (gdy Y=0.75 to dół, to Y=-0.4 to góra)
@@ -1215,7 +1074,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         anchorY="middle"
                         fillOpacity={0} // Start hidden
                     >
-                        PROJECT DETAILS:
+                        EVENT DETAILS:
                     </Text>
 
                     <Text
@@ -1235,42 +1094,8 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     </Text>
                 </group>
 
-                {/* === SEKCJA TECH STACK NA PLECACH KARTKI === */}
-                <group
-                    ref={techStackGroupRef}
-                    position={[0, 0.30, 0]} // Pomiędzy Project Details a przyciskiem Open Project
-                    rotation={[Math.PI, 0, 0]}
-                >
-                    <Text
-                        ref={techTextRef}
-                        position={[0, 0.15, 0.01]}
-                        fontSize={0.08}
-                        color="#1c1c1c"
-                        font="/fonts/CabinSketch-Bold.ttf"
-                        anchorX="center"
-                        anchorY="middle"
-                        fillOpacity={0} // Start hidden
-                    >
-                        TECH STACK
-                    </Text>
-
-                    {/* Kontener na loga układane poziomo */}
-                    <group position={[0, -0.05, 0.01]}>
-                        {project.techStack && project.techStack.map((logoPath, idx) => {
-                            // Rozstawienie kwadracików (4 sztuki wyśrodkowane)
-                            const spacing = 0.30;
-                            const startX = -((project.techStack.length - 1) * spacing) / 2;
-                            const xPos = startX + (idx * spacing);
-
-                            return (
-                                <TechStackLogo key={idx} path={logoPath} position={[xPos, 0, 0]} />
-                            );
-                        })}
-                    </group>
-                </group>
-
                 {/* 
-                  === TEKST / TYTUŁY PROJEKTÓW ===
+                  === EVENT TITLES ===
                   Tu możesz łatwo dostosować wygląd każdego napisu.
                   
                   position: [X, Y, Z] 
@@ -1285,11 +1110,14 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 <Text
                     ref={textRef}
                     position={[0, 0.7, 0]} // Tylko dwa pierwsze parametry [X, Y] mają tutaj znaczenie
-                    fontSize={0.20}
+                    fontSize={project.titleFontSize || 0.18}
                     color="#1c1c1c"
                     font="/fonts/CabinSketch-Bold.ttf"
                     anchorX="center"
                     anchorY="middle"
+                    maxWidth={1.25}
+                    textAlign="center"
+                    lineHeight={1.0}
                     fillOpacity={0} // Start hidden
                 >
                     {project.title}
@@ -1343,21 +1171,6 @@ const RightSideHouses = ({ texture, baseWidth, baseHeight, cropAmount }) => {
                 transparent={true}
                 alphaTest={0.1}
                 side={THREE.DoubleSide}
-            />
-        </mesh>
-    );
-};
-
-// Sub-component for individual tech stack logos
-const TechStackLogo = ({ path, position }) => {
-    const texture = useTexture(path);
-
-    return (
-        <mesh position={position}>
-            <planeGeometry args={[0.17, 0.17]} />
-            <meshBasicMaterial color="#ffffff"
-                map={texture}
-                transparent={true}
             />
         </mesh>
     );
