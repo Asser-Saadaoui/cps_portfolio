@@ -1,6 +1,6 @@
 import { useRef, useState, useMemo, useEffect, forwardRef, useImperativeHandle, memo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Text, useTexture, PositionalAudio } from '@react-three/drei';
+import { Text, useTexture, Float, PositionalAudio } from '@react-three/drei';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { Observer } from 'gsap/all';
@@ -32,35 +32,43 @@ export const GALLERY_INTERACTION_AUDIO_SETTINGS = {
     rolloff: 2        // How fast the sound fades away (exponential)
 };
 
-// CPS events shown on the clothesline
-const CPS_EVENTS = [
+// Define the CPS events and their three card states:
+// 1) front = default monochrome card
+// 2) painted = coloured hover card
+// 3) details = full event-details back side
+const FALLBACK_PROJECTS = [
     {
-        id: 'cps-first-camp',
-        title: 'CPS FIRST CAMP',
-        front: '/textures/gallery/cps_first_camp.webp',
-        description: 'The first CPS camp brought our members together through activities, teamwork and unforgettable moments.',
-        titleFontSize: 0.18
+        id: 'integration',
+        title: 'INTEGRATION DAY',
+        front: '/textures/gallery/integration.png',
+        painted: '/textures/gallery/integration_day_coloured.png',
+        details: '/textures/gallery/integration_details.png'
     },
     {
-        id: 'cps-second-camp',
-        title: 'CPS SECOND CAMP',
-        front: '/textures/gallery/cps_second_camp.webp',
-        description: 'The second CPS camp continued the adventure, strengthening friendships, teamwork and the CPS family spirit.',
-        titleFontSize: 0.18
+        id: 'first-camp',
+        title: 'FIRST CAMP',
+        front: '/textures/gallery/first_camp.png',
+        painted: '/textures/gallery/first_camp_coloured.png',
+        details: '/textures/gallery/first_camp_details.png'
     },
     {
-        id: 'tribute-cleaning-ladies',
-        title: 'TRIBUTE TO CLEANING LADIES',
-        front: '/textures/gallery/tribute_cleaning_ladies.webp',
-        description: 'A CPS initiative dedicated to thanking and celebrating the cleaning ladies of ENSI for their daily contribution to our community.',
-        titleFontSize: 0.13
+        id: 'second-camp',
+        title: 'SECOND CAMP',
+        front: '/textures/gallery/second_camp.png',
+        painted: '/textures/gallery/second_camp_coloured.png',
+        details: '/textures/gallery/second_camp_details.png'
+    },
+    {
+        id: 'tribute',
+        title: 'TRIBUTE DAY',
+        front: '/textures/gallery/tribute.png',
+        painted: '/textures/gallery/tribute_coloured.png',
+        details: '/textures/gallery/tribute_details.png'
     }
 ];
 
-// Exactly three event cards, evenly spread across the clothesline.
-// The modulo positioning logic still lets the three cards loop while scrolling.
-const PROJECT_COUNT = 3;
-const GAP = 6.0;
+const PROJECT_COUNT = 12; // 4 events repeated evenly for the infinite scroll feel
+const GAP = 2.5;
 
 // Zmień te wartości aby dopasować proporcje ptaka (legacy ratio 1.41)
 const BIRD_WIDTH = 0.49;
@@ -72,7 +80,7 @@ const BIRD_HEIGHT = 0.35;
 const RIGHT_CROP_AMOUNT = 0.2;
 
 const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
-    const { isTeleporting } = useScene();
+    const { openOverlay, isTeleporting } = useScene();
     const { showTutorial, unlockAchievement, hidePopup } = useAchievements();
     const { globalVolume, isMuted } = useAudio();
     const effectiveVolume = isMuted ? 0 : AUDIO_SETTINGS.volume * globalVolume;
@@ -85,6 +93,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, [effectiveVolume]);
 
     const groupRef = useRef();
+    const [scrollOffset, setScrollOffset] = useState(0);
     const targetScroll = useRef(0);
     const currentScroll = useRef(0);
     const [selectedCard, setSelectedCard] = useState(null);
@@ -184,6 +193,8 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     });
 
     // Config
+    const BALCONY_WIDTH = 5;
+    const BALCONY_DEPTH = 3;
     const RAILING_HEIGHT = 1.25; // Legacy ratio 20/(7 segments * 2.287)
 
     // --- TEXTURES AND RESPONSIVENESS ---
@@ -191,9 +202,8 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // We use matchMedia('(hover: hover)') to detect devices with a cursor/hover capability
     const [canHover, setCanHover] = useState(() => typeof window !== 'undefined' ? window.matchMedia('(hover: hover)').matches : true);
 
-    // CPS events are controlled locally in this file.
-    // Sanity is intentionally bypassed so it cannot overwrite the three event cards.
-    const activeProjects = CPS_EVENTS;
+    // CPS event cards are local assets in /public/textures/gallery/.
+    const activeProjects = FALLBACK_PROJECTS;
 
     useEffect(() => {
         const mq = window.matchMedia('(hover: hover)');
@@ -202,62 +212,48 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         return () => mq.removeEventListener('change', handleHoverChange);
     }, []);
 
-    // Load all event front textures in a flat array
-    const textureUrls = activeProjects.map(p => p.front);
+    // Front: default monochrome card.
+    const textureUrls = activeProjects.map(event => event.front);
     const projectTextures = useTexture(textureUrls);
 
-    // Load painted textures only on desktop, fallback to front if mobile/touch
-    const paintedUrls = activeProjects.map(p => (canHover && p.painted) ? p.painted : p.front);
+    // Hover: coloured version on devices that support hover.
+    // Touch devices keep the default texture because there is no hover state.
+    const paintedUrls = activeProjects.map(event =>
+        (canHover && event.painted) ? event.painted : event.front
+    );
     const paintedTextures = useTexture(paintedUrls);
 
-    // Universal back texture for the event cards.
-    const backTextureRaw = useTexture(
-        canHover
-            ? '/textures/gallery/tylkartki_painted.webp'
-            : '/textures/gallery/tylkartki.webp'
-    );
+    // Back: each event has its own complete EVENT DETAILS texture.
+    const detailsUrls = activeProjects.map(event => event.details);
+    const detailsTextures = useTexture(detailsUrls);
 
-    // Construct the three CPS event cards with their loaded textures attached.
+    // Construct the full list of projects (repeated) with textures attached
     const projects = useMemo(() => {
         return Array.from({ length: PROJECT_COUNT }).map((_, i) => {
             const projectIndex = i % activeProjects.length;
             const projectData = activeProjects[projectIndex];
 
+            // Extract the three textures for this event.
             const frontTex = projectTextures[projectIndex];
             const paintedTex = paintedTextures[projectIndex];
+            const detailsTex = detailsTextures[projectIndex];
 
-            if (frontTex) {
-                frontTex.colorSpace = THREE.SRGBColorSpace;
-            }
-
-            if (paintedTex) {
-                paintedTex.colorSpace = THREE.SRGBColorSpace;
-            }
-
-            if (backTextureRaw) {
-                backTextureRaw.colorSpace = THREE.SRGBColorSpace;
-            }
+            // All generated PNG cards contain colour information and should be treated as sRGB.
+            if (frontTex) frontTex.colorSpace = THREE.SRGBColorSpace;
+            if (paintedTex) paintedTex.colorSpace = THREE.SRGBColorSpace;
+            if (detailsTex) detailsTex.colorSpace = THREE.SRGBColorSpace;
 
             return {
                 ...projectData,
                 index: i,
                 frontTexture: frontTex,
-                paintedTexture:
-                    paintedTex !== frontTex && canHover
-                        ? paintedTex
-                        : null,
-                backTexture: backTextureRaw
+                paintedTexture: (paintedTex !== frontTex && canHover) ? paintedTex : null,
+                backTexture: detailsTex
             };
         });
-    }, [
-        activeProjects,
-        projectTextures,
-        paintedTextures,
-        backTextureRaw,
-        canHover
-    ]);
+    }, [activeProjects, canHover, projectTextures, paintedTextures, detailsTextures]);
 
-    // Function to scroll to a specific event card
+    // Function to scroll to a specific project index
     const scrollToIndex = (index, onComplete) => {
         const totalWidth = PROJECT_COUNT * GAP;
         const targetScrollValue = index * GAP;
@@ -469,7 +465,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 <group position={[0, 1.6, -4]}>
                     <mesh geometry={ropeGeometry} material={materials.rope} />
 
-                    {/* CPS Event Cards */}
+                    {/* Proj Cards */}
                     {projects.map((project, i) => (
                         <ProjectCard
                             key={i}
@@ -650,16 +646,21 @@ const FlyingBird = ({ texture }) => {
     );
 };
 
-// Sub-component for individual CPS event cards
+// Sub-component for individual project cards
 const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, currentScroll, materials, curve, isSelected, scrollToIndex, onClick, isMobile, isTransitioning, paintProgress, roomOrigin }, ref) => {
     const cardRef = useRef();
     const paperRef = useRef(); // Ref for the moving part (Paper)
     const materialRef = useRef();
     const textRef = useRef(); // Ref for the text that sticks to the paper
+    const buttonGroupRef = useRef(); // Ref for the interactive back button
     const detailsGroupRef = useRef(); // Ref for the project details on the back
+    const techStackGroupRef = useRef(); // Ref for the tech stack section on the back
     const detailsTextRef1 = useRef();
     const detailsTextRef2 = useRef();
+    const techTextRef = useRef();
+    const openTextRef = useRef();
     const [hovered, setHovered] = useState(false);
+    const [btnHovered, setBtnHovered] = useState(false);
     const [isAnimating, setIsAnimating] = useState(false);  // True ONLY during flip animation
     const [isScrolling, setIsScrolling] = useState(false);  // True during scroll phase
 
@@ -891,16 +892,15 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
 
     // Cursor change on hover
     useEffect(() => {
-        if (hovered && !isSelected) {
+        if (btnHovered && isSelected) {
+            document.body.style.cursor = 'pointer';
+        } else if (hovered && !isSelected) {
             document.body.style.cursor = 'pointer';
         } else {
             document.body.style.cursor = 'auto';
         }
-
-        return () => {
-            document.body.style.cursor = 'auto';
-        };
-    }, [hovered, isSelected]);
+        return () => { document.body.style.cursor = 'auto'; };
+    }, [hovered, isSelected, btnHovered]);
 
     useFrame((state) => {
         if (!cardRef.current) return;
@@ -925,6 +925,8 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 applyOpacity(textRef);
                 applyOpacity(detailsTextRef1);
                 applyOpacity(detailsTextRef2);
+                applyOpacity(techTextRef);
+                applyOpacity(openTextRef);
             }
         }
 
@@ -946,7 +948,32 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
             textRef.current.rotation.x = Math.atan(dz_dy);
         }
 
-        // --- Keep EVENT DETAILS attached to the bending paper ---
+        // --- Zrównaj pozycję przycisku Z z animacją pleców (TYŁ) ---
+        if (buttonGroupRef.current && materialRef.current) {
+            const y = buttonGroupRef.current.position.y;
+            const uBend = materialRef.current.bend;
+            const uWindStrength = materialRef.current.windStrength || 0;
+            const uTime = state.clock.getElapsedTime();
+
+            const bendAmount = Math.pow(y, 2.0) * uBend;
+            const totalWind = 0.02 + uWindStrength;
+            const flutter = Math.sin(uTime * 2.0 + y * 2.0) * totalWind * (1.0 + Math.abs(uBend * 3.0));
+
+            // PAMIĘTAJ! Cała płaszczyzna zgina się w przód (+Z względem rodzica).
+            // A że my jesteśmy PO ZEWNĘTRZNEJ stronie (z tyłu pleców), chcemy być ułamek za płaszczyzną, np -0.03
+            // Wcześniej omyłkowo odwróciłem znak całego równania ( -(bendAmount...) ), co odwróciło falowanie. Prawidłowo jest tak:
+            buttonGroupRef.current.position.z = bendAmount + flutter - 0.03;
+
+            // Obrót przycisku by przylegał do krzywizny, będąc po przeciwnej stronie (dodatkowe odwrócenie o Pi)
+            const dz_dy = 2.0 * y * uBend + 2.0 * Math.cos(uTime * 2.0 + y * 2.0) * totalWind * (1.0 + Math.abs(uBend * 3.0));
+            buttonGroupRef.current.rotation.x = Math.PI + Math.atan(dz_dy);
+
+            // Hover animacja powiększania dla przycisku (napis się powiększa)
+            const targetScale = btnHovered ? 1.08 : 1;
+            buttonGroupRef.current.scale.lerp(_tempScale.set(targetScale, targetScale, 1), 0.15);
+        }
+
+        // --- Zrównaj pozycję górnego opisu (PROJECT DETAILS) ---
         if (detailsGroupRef.current && materialRef.current) {
             const y = detailsGroupRef.current.position.y;
             const uBend = materialRef.current.bend;
@@ -963,6 +990,23 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
             // Obrót
             const dz_dy = 2.0 * y * uBend + 2.0 * Math.cos(uTime * 2.0 + y * 2.0) * totalWind * (1.0 + Math.abs(uBend * 3.0));
             detailsGroupRef.current.rotation.x = Math.PI + Math.atan(dz_dy);
+        }
+
+        // --- Zrównaj pozycję sekcji Tech Stack ---
+        if (techStackGroupRef.current && materialRef.current) {
+            const y = techStackGroupRef.current.position.y;
+            const uBend = materialRef.current.bend;
+            const uWindStrength = materialRef.current.windStrength || 0;
+            const uTime = state.clock.getElapsedTime();
+
+            const bendAmount = Math.pow(y, 2.0) * uBend;
+            const totalWind = 0.02 + uWindStrength;
+            const flutter = Math.sin(uTime * 2.0 + y * 2.0) * totalWind * (1.0 + Math.abs(uBend * 3.0));
+
+            techStackGroupRef.current.position.z = bendAmount + flutter - 0.03;
+
+            const dz_dy = 2.0 * y * uBend + 2.0 * Math.cos(uTime * 2.0 + y * 2.0) * totalWind * (1.0 + Math.abs(uBend * 3.0));
+            techStackGroupRef.current.rotation.x = Math.PI + Math.atan(dz_dy);
         }
 
         // Skip position updates ONLY during flip animation, NOT during scroll
@@ -1058,70 +1102,12 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     />
                 </mesh>
 
-                {/* === EVENT DETAILS ON THE BACK === */}
-                <group
-                    ref={detailsGroupRef}
-                    position={[0, -0.5, 0]} // Miejsce u góry (gdy Y=0.75 to dół, to Y=-0.4 to góra)
-                    rotation={[Math.PI, 0, 0]}
-                >
-                    <Text
-                        ref={detailsTextRef1}
-                        position={[0, 0.28, 0.01]} // Względem środka detailsGroupRef, wyżej
-                        fontSize={0.10}
-                        color="#1c1c1c"
-                        font="/fonts/CabinSketch-Bold.ttf"
-                        anchorX="center"
-                        anchorY="middle"
-                        fillOpacity={0} // Start hidden
-                    >
-                        EVENT DETAILS:
-                    </Text>
-
-                    <Text
-                        ref={detailsTextRef2}
-                        position={[0, 0.2, 0.01]} // Poniżej nagłówka
-                        fontSize={0.06}
-                        color="#333333"
-                        font="/fonts/CabinSketch-Bold.ttf"
-                        anchorX="center"
-                        anchorY="top"
-                        maxWidth={1.1} // Maksymalna szerokość zanim zacznie łamać linie
-                        lineHeight={1.4}
-                        textAlign="center"
-                        fillOpacity={0} // Start hidden
-                    >
-                        {project.description || "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco."}
-                    </Text>
-                </group>
-
-                {/* 
-                  === EVENT TITLES ===
-                  Tu możesz łatwo dostosować wygląd każdego napisu.
-                  
-                  position: [X, Y, Z] 
-                  > X to lewo/prawo (0 to środek)
-                  > Y to góra/dół (np. 0.75 to góra kartki, -0.75 dół)
-                  > Z nie ruszać. Skrypt powyżej sam wylicza Z, żeby napis zginał się i przyklejał do fali kartki!
-                  
-                  fontSize: rozmiar fontu (domyślnie 0.15)
-                  color: kolor napisu
-                  font: opcjonalnie dajesz tu inną czcionkę z folderu /public/fonts/
+                {/*
+                    The complete back side is now project.backTexture.
+                    Each *_details.png already contains EVENT DETAILS, date,
+                    highlights and the OPEN EVENT artwork, so no extra 3D text
+                    or tech-stack overlays are rendered here.
                 */}
-                <Text
-                    ref={textRef}
-                    position={[0, 0.7, 0]} // Tylko dwa pierwsze parametry [X, Y] mają tutaj znaczenie
-                    fontSize={project.titleFontSize || 0.18}
-                    color="#1c1c1c"
-                    font="/fonts/CabinSketch-Bold.ttf"
-                    anchorX="center"
-                    anchorY="middle"
-                    maxWidth={1.25}
-                    textAlign="center"
-                    lineHeight={1.0}
-                    fillOpacity={0} // Start hidden
-                >
-                    {project.title}
-                </Text>
 
                 <PositionalAudio
                     ref={paperAudioRef}
@@ -1171,6 +1157,21 @@ const RightSideHouses = ({ texture, baseWidth, baseHeight, cropAmount }) => {
                 transparent={true}
                 alphaTest={0.1}
                 side={THREE.DoubleSide}
+            />
+        </mesh>
+    );
+};
+
+// Sub-component for individual tech stack logos
+const TechStackLogo = ({ path, position }) => {
+    const texture = useTexture(path);
+
+    return (
+        <mesh position={position}>
+            <planeGeometry args={[0.17, 0.17]} />
+            <meshBasicMaterial color="#ffffff"
+                map={texture}
+                transparent={true}
             />
         </mesh>
     );

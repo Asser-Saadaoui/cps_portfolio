@@ -72,6 +72,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
     if (!content) return null;
 
     const label = content.platformConfig?.label || 'Content';
+    const isGalleryLayout = content.platform === 'gallery' && content.layout === 'certificate_grid';
 
     // GSAP TextPlugin typing effect for description
     const descriptionRef = useRef(null);
@@ -414,22 +415,31 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                 className="awards-scroll-container"
                                 style={{
                                     display: 'grid',
-                                    gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(280px, 1fr))',
-                                    alignContent: 'start',
+                                    gridTemplateColumns: isGalleryLayout
+                                        ? '1fr'
+                                        : (isMobile ? '1fr' : 'repeat(auto-fill, minmax(280px, 1fr))'),
+                                    alignContent: isGalleryLayout ? 'center' : 'start',
+                                    justifyItems: isGalleryLayout ? 'center' : 'stretch',
                                     height: '100%',
-                                    overflowY: 'auto',
+                                    overflowY: isGalleryLayout ? 'hidden' : 'auto',
                                     overflowX: 'hidden',
                                     gap: isMobile ? '1rem' : '2rem',
-                                    padding: isMobile ? '1rem 0.5rem 2rem 0.5rem' : '1rem 2rem 2rem 1rem',
+                                    padding: isGalleryLayout
+                                        ? (isMobile ? '0.5rem' : '0.75rem 1rem 1rem')
+                                        : (isMobile ? '1rem 0.5rem 2rem 0.5rem' : '1rem 2rem 2rem 1rem'),
                                     ...getStaggerStyle(200)
                                 }}>
                                 {content.items?.map((item, index) => (
                                     <div key={index} style={{
                                         display: 'flex',
                                         flexDirection: 'column',
-                                        gap: '0.8rem',
+                                        gap: isGalleryLayout ? 0 : '0.8rem',
+                                        width: isGalleryLayout ? '100%' : 'auto',
+                                        maxWidth: isGalleryLayout ? (isMobile ? '92vw' : '1100px') : 'none',
+                                        height: isGalleryLayout ? '100%' : 'auto',
+                                        minHeight: 0,
                                         backgroundColor: '#f9f9f9',
-                                        padding: '1rem',
+                                        padding: isGalleryLayout ? (isMobile ? '0.5rem' : '0.75rem') : '1rem',
                                         border: '2px solid #1a1a1a',
                                         boxShadow: '4px 4px 0px rgba(0,0,0,0.1)',
                                         transition: 'transform 0.2s',
@@ -443,10 +453,17 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                         <div style={{
                                             position: 'relative',
                                             width: '100%',
-                                            paddingBottom: '141%', // A4 Portrait ratio
+                                            height: isGalleryLayout
+                                                ? (isMobile ? '58vh' : '68vh')
+                                                : 0,
+                                            maxHeight: isGalleryLayout ? '68vh' : 'none',
+                                            paddingBottom: isGalleryLayout ? 0 : '141%', // A4 ratio only for non-gallery cards
                                             backgroundColor: '#eee',
                                             border: '2px solid #1a1a1a',
                                             overflow: 'hidden',
+                                            display: isGalleryLayout ? 'flex' : 'block',
+                                            alignItems: isGalleryLayout ? 'center' : undefined,
+                                            justifyContent: isGalleryLayout ? 'center' : undefined,
                                             borderRadius: '2px 255px 3px 255px / 255px 5px 225px 3px'
                                         }}>
                                             <img
@@ -455,23 +472,28 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                                 loading="lazy"
                                                 decoding="async"
                                                 style={{
-                                                    position: 'absolute',
-                                                    top: 0,
-                                                    left: 0,
+                                                    position: isGalleryLayout ? 'relative' : 'absolute',
+                                                    top: isGalleryLayout ? 'auto' : 0,
+                                                    left: isGalleryLayout ? 'auto' : 0,
                                                     width: '100%',
                                                     height: '100%',
-                                                    objectFit: 'fill'
+                                                    maxWidth: '100%',
+                                                    maxHeight: '100%',
+                                                    objectFit: isGalleryLayout ? 'contain' : 'fill',
+                                                    objectPosition: 'center'
                                                 }}
                                             />
                                         </div>
-                                        <div style={{ textAlign: 'center' }}>
-                                            <h4 style={{ margin: '0 0 0.4rem 0', fontSize: '1.2rem', fontWeight: 700, fontFamily: "'Rubik Scribble', cursive" }}>
-                                                {item.label}
-                                            </h4>
-                                            <span style={{ fontSize: '1.1rem', color: '#4a4a4a', fontFamily: "'Cabin Sketch', cursive", fontWeight: 700 }}>
-                                                {item.date}
-                                            </span>
-                                        </div>
+                                        {!isGalleryLayout && (
+                                            <div style={{ textAlign: 'center' }}>
+                                                <h4 style={{ margin: '0 0 0.4rem 0', fontSize: '1.2rem', fontWeight: 700, fontFamily: "'Rubik Scribble', cursive" }}>
+                                                    {item.label}
+                                                </h4>
+                                                <span style={{ fontSize: '1.1rem', color: '#4a4a4a', fontFamily: "'Cabin Sketch', cursive", fontWeight: 700 }}>
+                                                    {item.date}
+                                                </span>
+                                            </div>
+                                        )}
                                     </div>
                                 ))}
                             </div>

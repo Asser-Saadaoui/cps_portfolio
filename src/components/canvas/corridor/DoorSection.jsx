@@ -1079,7 +1079,7 @@ const DoorSection = ({
                                     anchorY="bottom"
                                     position={[0, -0.02, 0]}
                                 >
-                                    THE
+                                    OUR
                                 </Text>
                                 <Text
                                     font="/fonts/CabinSketch-Bold.ttf"
@@ -1089,7 +1089,7 @@ const DoorSection = ({
                                     anchorY="top"
                                     position={[0, +0.02, 0]}
                                 >
-                                    GALLERY
+                                    EVENTS
                                 </Text>
                             </group>
                         )}
@@ -1113,7 +1113,7 @@ const DoorSection = ({
                                     anchorY="top"
                                     position={[0, +0.03, 0]}
                                 >
-                                    STUDIO
+                                    GALLERY
                                 </Text>
                             </group>
                         )}
