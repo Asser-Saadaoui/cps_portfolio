@@ -3,138 +3,276 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 
+// ==========================================
+// CPS AVATAR FRAMES
+// ==========================================
+
+const TOTAL_FRAMES = 7;
+
+const framePaths = Array.from(
+    { length: TOTAL_FRAMES },
+    (_, i) => `/textures/corridor/avatar_anim/${i + 1}.png`
+);
+
 /**
- * Avatar Component - Hand-drawn sketch style character
- * 
- * New sketchy avatar with WOW effects:
- * - Parallax depth effect on scroll
- * - Hand-drawn line style matching entrance
- * - Dodges when camera approaches
- * - Frame-by-frame animation (Boomerang effect: 1-6-1)
+ * Avatar Component
+ *
+ * CPS version:
+ * - 7 transparent PNG frames
+ * - CPS shirt
+ * - No glasses
+ * - Ping-pong waving animation
+ * - Dodge effect when camera approaches
  */
 const Avatar = ({ position = [10, -20, 30] }) => {
     const meshRef = useRef();
     const groupRef = useRef();
-    const [dimensions, setDimensions] = useState({ width: 1.2, height: 2.4 });
+
     const { camera } = useThree();
 
-    // Dodge state
-    const dodgeX = useRef(0);
-    const targetDodgeX = useRef(0);
-    const worldPosVec = useRef(new THREE.Vector3());
+    // Plane dimensions
+    const [dimensions, setDimensions] = useState({
+        width: 1.2,
+        height: 2.4,
+    });
 
-    // --- FRAME-BY-FRAME ANIMATION (PING-PONG) ---
-    const TOTAL_FRAMES = 9;
-    const framePaths = Array.from({ length: TOTAL_FRAMES }, (_, i) => `/textures/corridor/avatar_anim/${i + 1}.webp`);
+    // ==========================================
+    // LOAD PNG FRAMES
+    // ==========================================
 
-    // Load all texture frames
     const textures = useTexture(framePaths);
 
-    // Animation control refs
-    // start at index 0 (which refers to 1.webp)
+    // ==========================================
+    // ANIMATION STATE
+    // ==========================================
+
     const currentFrame = useRef(0);
     const isReversing = useRef(false);
     const frameTimer = useRef(0);
 
-    // Apply color space and calculate dimensions once
-    useEffect(() => {
-        textures.forEach(tex => tex.colorSpace = THREE.SRGBColorSpace);
+    // ==========================================
+    // DODGE STATE
+    // ==========================================
 
-        if (textures[0] && textures[0].image) {
-            const aspectRatio = textures[0].image.width / textures[0].image.height;
-            const baseHeight = 2.3; // Fixed size
+    const dodgeX = useRef(0);
+    const targetDodgeX = useRef(0);
+
+    const worldPosVec = useRef(
+        new THREE.Vector3()
+    );
+
+    // ==========================================
+    // CONFIGURE TEXTURES
+    // ==========================================
+
+    useEffect(() => {
+        if (!textures || textures.length === 0) {
+            return;
+        }
+
+        textures.forEach((texture) => {
+            texture.colorSpace = THREE.SRGBColorSpace;
+
+            texture.minFilter = THREE.LinearFilter;
+            texture.magFilter = THREE.LinearFilter;
+
+            texture.generateMipmaps = true;
+            texture.needsUpdate = true;
+        });
+
+        // Calculate avatar aspect ratio
+        const firstTexture = textures[0];
+
+        if (firstTexture?.image) {
+            const aspectRatio =
+                firstTexture.image.width /
+                firstTexture.image.height;
+
+            const baseHeight = 2.3;
+
             setDimensions({
                 width: baseHeight * aspectRatio,
-                height: baseHeight
+                height: baseHeight,
             });
         }
 
-        // Set initial texture to avoid white flash, but don't bind it declaratively 
-        // to prevent React from overwriting our useFrame mutations
-        if (meshRef.current && textures[currentFrame.current]) {
-            meshRef.current.material.map = textures[currentFrame.current];
-            meshRef.current.material.needsUpdate = true;
+        // Set first frame immediately
+        if (
+            meshRef.current &&
+            textures[0]
+        ) {
+            meshRef.current.material.map =
+                textures[0];
+
+            meshRef.current.material.needsUpdate =
+                true;
         }
     }, [textures]);
 
-    // Main animation loop
-    useFrame((state, delta) => {
-        if (!groupRef.current || !meshRef.current) return;
+    // ==========================================
+    // MAIN ANIMATION LOOP
+    // ==========================================
 
-        // === DODGE LOGIC ===
-        groupRef.current.getWorldPosition(worldPosVec.current);
-        const distance = camera.position.z - worldPosVec.current.z;
+    useFrame((state, delta) => {
+        if (
+            !groupRef.current ||
+            !meshRef.current
+        ) {
+            return;
+        }
+
+        // ======================================
+        // DODGE EFFECT
+        // ======================================
+
+        groupRef.current.getWorldPosition(
+            worldPosVec.current
+        );
+
+        const distance =
+            camera.position.z -
+            worldPosVec.current.z;
 
         const DODGE_START = 3;
         const DODGE_PEAK = 0;
         const DODGE_END = -2;
         const DODGE_AMOUNT = -1.5;
 
-        if (distance > DODGE_PEAK && distance < DODGE_START) {
-            const t = (DODGE_START - distance) / (DODGE_START - DODGE_PEAK);
-            targetDodgeX.current = DODGE_AMOUNT * easeOutQuad(t);
-        } else if (distance <= DODGE_PEAK && distance > DODGE_END) {
-            const t = (distance - DODGE_END) / (DODGE_PEAK - DODGE_END);
-            targetDodgeX.current = DODGE_AMOUNT * easeOutQuad(t);
+        if (
+            distance > DODGE_PEAK &&
+            distance < DODGE_START
+        ) {
+            const t =
+                (DODGE_START - distance) /
+                (DODGE_START - DODGE_PEAK);
+
+            targetDodgeX.current =
+                DODGE_AMOUNT *
+                easeOutQuad(t);
+        } else if (
+            distance <= DODGE_PEAK &&
+            distance > DODGE_END
+        ) {
+            const t =
+                (distance - DODGE_END) /
+                (DODGE_PEAK - DODGE_END);
+
+            targetDodgeX.current =
+                DODGE_AMOUNT *
+                easeOutQuad(t);
         } else {
             targetDodgeX.current = 0;
         }
 
-        dodgeX.current = THREE.MathUtils.lerp(dodgeX.current, targetDodgeX.current, 0.08);
+        dodgeX.current =
+            THREE.MathUtils.lerp(
+                dodgeX.current,
+                targetDodgeX.current,
+                0.08
+            );
 
-        groupRef.current.position.x = position[0] + dodgeX.current;
-        groupRef.current.position.y = position[1];
+        groupRef.current.position.x =
+            position[0] + dodgeX.current;
 
-        // === FRAME ANIMATION LOGIC (PING-PONG) ===
-        // Using delta for consistent speed regardless of monitor Hz
-        const FPS = 20; // Prędkość machania (klatki na sekundę)
+        groupRef.current.position.y =
+            position[1];
+
+        // ======================================
+        // WAVING ANIMATION
+        // ======================================
+
+        const FPS = 10;
         const frameDuration = 1 / FPS;
 
         frameTimer.current += delta;
 
-        if (frameTimer.current >= frameDuration) {
-            frameTimer.current = 0; // Reset timer
+        if (
+            frameTimer.current >=
+            frameDuration
+        ) {
+            frameTimer.current -=
+                frameDuration;
 
-            // Jesteśmy na ostatniej (od prawej)? To machamy do lewej
-            if (currentFrame.current >= TOTAL_FRAMES - 1) {
+            // Last frame reached
+            if (
+                currentFrame.current >=
+                TOTAL_FRAMES - 1
+            ) {
                 isReversing.current = true;
             }
-            // Jesteśmy na indeksie 0 (czyli 1.webp)? To machamy z powrotem do prawej
-            else if (currentFrame.current <= 0) {
+
+            // First frame reached
+            if (
+                currentFrame.current <= 0
+            ) {
                 isReversing.current = false;
             }
 
-            // Przejście klatki
+            // Ping-pong animation
             if (isReversing.current) {
                 currentFrame.current -= 1;
             } else {
                 currentFrame.current += 1;
             }
 
-            // Zabezpieczenie przed błędem indeksu (nie schodzimy poniżej 0)
-            const safeIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, currentFrame.current));
+            // Safety clamp
+            currentFrame.current =
+                THREE.MathUtils.clamp(
+                    currentFrame.current,
+                    0,
+                    TOTAL_FRAMES - 1
+                );
 
-            // Aplikacja tekstury
-            meshRef.current.material.map = textures[safeIndex];
-            meshRef.current.material.needsUpdate = true;
+            const texture =
+                textures[currentFrame.current];
+
+            if (
+                texture &&
+                meshRef.current?.material
+            ) {
+                meshRef.current.material.map =
+                    texture;
+
+                meshRef.current.material.needsUpdate =
+                    true;
+            }
         }
     });
 
+    // ==========================================
+    // RENDER
+    // ==========================================
+
     return (
-        <group ref={groupRef} position={position}>
+        <group
+            ref={groupRef}
+            position={position}
+        >
             <mesh ref={meshRef}>
-                <planeGeometry args={[dimensions.width, dimensions.height]} />
-                <meshBasicMaterial color="#ffffff"
+                <planeGeometry
+                    args={[
+                        dimensions.width,
+                        dimensions.height,
+                    ]}
+                />
+
+                <meshBasicMaterial
                     transparent={true}
+                    alphaTest={0.01}
                     side={THREE.DoubleSide}
                     depthWrite={false}
+                    toneMapped={false}
                 />
             </mesh>
         </group>
     );
 };
 
-// Easing function
-const easeOutQuad = (t) => t * (2 - t);
+// ==========================================
+// EASING
+// ==========================================
+
+const easeOutQuad = (t) =>
+    t * (2 - t);
 
 export default Avatar;
