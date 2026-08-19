@@ -4,14 +4,24 @@
  * Floating TVs / monitors remain part of the original Studio scene.
  * Clicking a device displays one of the CPS gallery photos.
  *
- * Official CPS social links:
+ * Official CPS links:
  * Facebook: https://www.facebook.com/CPSENSI
+ * LinkedIn: https://www.linkedin.com/company/cpsensi/posts/?feedView=all
  * Instagram: https://www.instagram.com/cps.ensi/
+ * Email: cps@ensi-uma.tn
  */
 
 export const CPS_SOCIAL_LINKS = {
     facebook: 'https://www.facebook.com/CPSENSI',
-    instagram: 'https://www.instagram.com/cps.ensi/',
+
+    linkedin:
+        'https://www.linkedin.com/company/cpsensi/posts/?feedView=all',
+
+    instagram:
+        'https://www.instagram.com/cps.ensi/',
+
+    email:
+        'mailto:cps@ensi-uma.tn',
 };
 
 
@@ -31,22 +41,27 @@ export const PLATFORM_CONFIG = {
  *
  * public/textures/gallery/
  *
- * gallery_01.jpg
- * gallery_02.jpg
- * gallery_03.jpg
- * gallery_04.jpg
- * gallery_05.jpg
- * gallery_06.jpg
- * gallery_07.jpg
- * gallery_08.jpg
- * gallery_09.jpg
- * gallery_10.jpg
- * gallery_11.jpg
- * gallery_12.png
+ * gallery_01.webp
+ * gallery_02.webp
+ * gallery_03.webp
+ * gallery_04.webp
+ * gallery_05.webp
+ * gallery_06.webp
+ * gallery_07.webp
+ * gallery_08.webp
+ * gallery_09.webp
+ * gallery_10.webp
+ * gallery_11.webp
+ * gallery_12.webp
  */
 
-const createGalleryItem = (number, extension, device) => {
-    const paddedNumber = String(number).padStart(2, '0');
+const createGalleryItem = (
+    number,
+    extension,
+    device
+) => {
+    const paddedNumber =
+        String(number).padStart(2, '0');
 
     const imagePath =
         `/textures/gallery/gallery_${paddedNumber}.${extension}`;
@@ -83,12 +98,30 @@ const createGalleryItem = (number, extension, device) => {
 
         // Official CPS links
         socialLinks: {
-            facebook: CPS_SOCIAL_LINKS.facebook,
-            instagram: CPS_SOCIAL_LINKS.instagram,
+            facebook:
+                CPS_SOCIAL_LINKS.facebook,
+
+            linkedin:
+                CPS_SOCIAL_LINKS.linkedin,
+
+            instagram:
+                CPS_SOCIAL_LINKS.instagram,
+
+            email:
+                CPS_SOCIAL_LINKS.email,
         },
 
-        facebookUrl: CPS_SOCIAL_LINKS.facebook,
-        instagramUrl: CPS_SOCIAL_LINKS.instagram,
+        facebookUrl:
+            CPS_SOCIAL_LINKS.facebook,
+
+        linkedinUrl:
+            CPS_SOCIAL_LINKS.linkedin,
+
+        instagramUrl:
+            CPS_SOCIAL_LINKS.instagram,
+
+        emailUrl:
+            CPS_SOCIAL_LINKS.email,
     };
 };
 
@@ -110,13 +143,16 @@ export const CONTENT_DATA = [
 
 
 // Return gallery content
-export const getContentByPlatform = (platform) => {
+export const getContentByPlatform = (
+    platform
+) => {
     if (platform === 'all') {
         return CONTENT_DATA;
     }
 
     return CONTENT_DATA.filter(
-        (item) => item.platform === platform
+        (item) =>
+            item.platform === platform
     );
 };
 

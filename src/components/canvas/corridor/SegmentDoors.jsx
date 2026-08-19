@@ -151,7 +151,7 @@ const SegmentDoors = ({
     // Wall Decorations
     const whileTrueTexture = useTexture('/textures/corridor/decorations/while_true_loop.webp');
     const coffeeTexture = useTexture('/textures/corridor/decorations/coffee_debug.webp');
-    const ideaTexture = useTexture('/textures/corridor/decorations/idea_process.webp');
+    const ideaTexture = useTexture('/textures/corridor/decorations/idea_process.png');
 
     return (
         <group position={[position[0], 0, position[2]]}>

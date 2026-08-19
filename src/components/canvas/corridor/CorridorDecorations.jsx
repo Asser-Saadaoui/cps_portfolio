@@ -890,7 +890,7 @@ const CorridorDecorations = ({
     const frames = useMemo(
         () => [
             // =============================================
-            // FRAME 1 — CPS GROUP PHOTO
+            // FRAME 1 — RYSUNEK
             // =============================================
 
             {
@@ -915,39 +915,23 @@ const CorridorDecorations = ({
                     'frame-1',
 
                 image:
-                    '/textures/corridor/pic_or_idk.jpg',
+                    '/textures/corridor/rysuneknaobrazek3.png',
 
-                // Fill inner frame
                 imageWidth:
-                    2.15,
+                    1.7,
 
                 imageHeight:
-                    1.12,
+                    1,
 
-                // Preserve aspect ratio
                 imageFit:
-                    'cover',
-
-                // Horizontal center
-                imageFocusX:
-                    0.5,
-
-                // IMPORTANT:
-                // move crop upward inside original photo
-                // so top people's faces remain visible.
-                //
-                // 0.5 = center
-                // 0.72 = show more top
-                // 1.0 = maximum top
-                imageFocusY:
-                    0.72,
+                    'contain',
 
                 offsetFromWall:
                     0.1,
             },
 
             // =============================================
-            // FRAME 2
+            // FRAME 2 — STICKERS
             // =============================================
 
             {
@@ -972,13 +956,13 @@ const CorridorDecorations = ({
                     'frame-2',
 
                 image:
-                    '/textures/corridor/rysuneknaobrazek3.png',
+                    '/textures/corridor/stickers.png',
 
                 imageWidth:
-                    1.7,
+                    2.15,
 
                 imageHeight:
-                    1,
+                    1.12,
 
                 imageFit:
                     'contain',
@@ -988,7 +972,7 @@ const CorridorDecorations = ({
             },
 
             // =============================================
-            // FRAME 3
+            // FRAME 3 — TOUFE7A
             // =============================================
 
             {
@@ -1013,7 +997,7 @@ const CorridorDecorations = ({
                     'frame-3',
 
                 image:
-                    '/textures/corridor/stickers.png',
+                    '/textures/corridor/toufe7a.png',
 
                 imageWidth:
                     2.15,
@@ -1029,7 +1013,7 @@ const CorridorDecorations = ({
             },
 
             // =============================================
-            // FRAME 4
+            // FRAME 4 — CPS GROUP PHOTO
             // =============================================
 
             {
@@ -1054,16 +1038,27 @@ const CorridorDecorations = ({
                     'frame-4',
 
                 image:
-                    '/textures/corridor/toufe7a.png',
+                    '/textures/corridor/pic_or_idk.jpg',
 
+                // Fill inner frame
                 imageWidth:
                     2.15,
 
                 imageHeight:
                     1.12,
 
+                // Preserve aspect ratio while filling the frame
                 imageFit:
-                    'contain',
+                    'cover',
+
+                // Keep the image horizontally centered
+                imageFocusX:
+                    0.5,
+
+                // Show more of the upper part of the group photo
+                // so faces near the top are not cropped.
+                imageFocusY:
+                    0.72,
 
                 offsetFromWall:
                     0.1,
