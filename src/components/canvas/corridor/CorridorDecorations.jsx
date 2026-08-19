@@ -1012,20 +1012,20 @@ const CorridorDecorations = ({
                 id:
                     'frame-3',
 
-                signature:
-                    "Empty canvas!\nWant your art here?\nContact me!",
+                image:
+                    '/textures/corridor/stickers.png',
 
-                signatureX:
-                    0,
+                imageWidth:
+                    2.15,
 
-                signatureY:
-                    0,
+                imageHeight:
+                    1.12,
 
-                signatureSize:
-                    0.12,
+                imageFit:
+                    'contain',
 
-                signatureColor:
-                    '#333333',
+                offsetFromWall:
+                    0.1,
             },
 
             // =============================================
@@ -1053,20 +1053,20 @@ const CorridorDecorations = ({
                 id:
                     'frame-4',
 
-                signature:
-                    "Empty canvas!\nWant your art here?\nContact me!",
+                image:
+                    '/textures/corridor/toufe7a.png',
 
-                signatureX:
-                    0,
+                imageWidth:
+                    2.15,
 
-                signatureY:
-                    0,
+                imageHeight:
+                    1.12,
 
-                signatureSize:
-                    0.12,
+                imageFit:
+                    'contain',
 
-                signatureColor:
-                    '#333333',
+                offsetFromWall:
+                    0.1,
             },
         ],
         [
