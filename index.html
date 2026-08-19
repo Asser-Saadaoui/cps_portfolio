@@ -15,12 +15,35 @@
   />
 
   <!-- Favicons -->
-  <link rel="icon" type="image/png" href="/favico.png" />
-  <link rel="apple-touch-icon" href="/favico.png" />
+  <!-- public/favico.png -> /favico.png -->
+  <!-- ?v=3 forces browsers to reload the new CPS favicon -->
+  <link
+    rel="icon"
+    type="image/png"
+    href="/favico.png?v=3"
+  />
+
+  <link
+    rel="shortcut icon"
+    type="image/png"
+    href="/favico.png?v=3"
+  />
+
+  <link
+    rel="apple-touch-icon"
+    href="/favico.png?v=3"
+  />
 
   <!-- Responsive -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#fafafa" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <meta
+    name="theme-color"
+    content="#fafafa"
+  />
 
   <!-- SEO Meta Tags -->
   <title>CPS ENSI | Events, Gallery & Community</title>
@@ -30,19 +53,31 @@
     content="Official interactive website of CPS ENSI. Explore our events, CPS photo gallery, club activities, community moments and contact information."
   />
 
-  <meta name="author" content="CPS ENSI" />
+  <meta
+    name="author"
+    content="CPS ENSI"
+  />
 
   <meta
     name="keywords"
     content="CPS ENSI, ENSI club, CPS events, CPS gallery, ENSI events, student club Tunisia, Integration Day, First Camp, Second Camp, CPS community"
   />
 
-  <meta name="robots" content="index, follow" />
+  <meta
+    name="robots"
+    content="index, follow"
+  />
 
-  <link rel="canonical" href="https://cps-weld.vercel.app/" />
+  <link
+    rel="canonical"
+    href="https://cps-weld.vercel.app/"
+  />
 
   <!-- Open Graph: Facebook, LinkedIn, Discord, WhatsApp -->
-  <meta property="og:type" content="website" />
+  <meta
+    property="og:type"
+    content="website"
+  />
 
   <meta
     property="og:title"
@@ -54,31 +89,58 @@
     content="Discover CPS ENSI through our events, memories, photo gallery and community activities in an immersive interactive experience."
   />
 
-  <meta property="og:url" content="https://cps-weld.vercel.app/" />
-  <meta property="og:site_name" content="CPS ENSI" />
+  <meta
+    property="og:url"
+    content="https://cps-weld.vercel.app/"
+  />
+
+  <meta
+    property="og:site_name"
+    content="CPS ENSI"
+  />
 
   <!--
     Vite public rule:
-    public/og-image.jpg -> https://cps-weld.vercel.app/og-image.jpg
+    public/og-image.jpg
+    becomes:
+    https://cps-weld.vercel.app/og-image.jpg
   -->
+
   <meta
     property="og:image"
     content="https://cps-weld.vercel.app/og-image.jpg"
   />
+
   <meta
     property="og:image:secure_url"
     content="https://cps-weld.vercel.app/og-image.jpg"
   />
+
   <meta
     property="og:image:alt"
     content="CPS ENSI social preview"
   />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:locale" content="en_US" />
+
+  <meta
+    property="og:image:width"
+    content="1200"
+  />
+
+  <meta
+    property="og:image:height"
+    content="630"
+  />
+
+  <meta
+    property="og:locale"
+    content="en_US"
+  />
 
   <!-- Twitter / X Card -->
-  <meta name="twitter:card" content="summary_large_image" />
+  <meta
+    name="twitter:card"
+    content="summary_large_image"
+  />
 
   <meta
     name="twitter:title"
@@ -100,9 +162,17 @@
     content="CPS ENSI social preview"
   />
 
-  <!-- Google Fonts: Hand-drawn + Primary -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Google Fonts -->
+  <link
+    rel="preconnect"
+    href="https://fonts.googleapis.com"
+  />
+
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  />
 
   <link
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Gloria+Hallelujah&family=Inter:wght@300;400;500;600;700&display=swap"
@@ -111,9 +181,10 @@
 
   <style>
     /*
-      SEO fallback content is accessible to crawlers and screen readers,
-      while remaining visually hidden from the interactive 3D experience.
+      SEO fallback content is accessible to crawlers
+      while remaining visually hidden from the 3D experience.
     */
+
     .sr-only-seo {
       position: absolute !important;
       width: 1px !important;
@@ -129,10 +200,18 @@
 </head>
 
 <body>
+
   <!-- SEO fallback for the interactive WebGL SPA -->
-  <div id="seo-content" class="sr-only-seo">
+  <div
+    id="seo-content"
+    class="sr-only-seo"
+  >
+
     <header>
-      <h1>CPS ENSI | Events, Gallery & Community</h1>
+      <h1>
+        CPS ENSI | Events, Gallery & Community
+      </h1>
+
       <p>
         Welcome to the official interactive website of CPS ENSI.
         Explore our club events, photo gallery, community memories,
@@ -142,17 +221,47 @@
 
     <nav aria-label="Main Navigation">
       <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/gallery">Our Events</a></li>
-        <li><a href="/about">The Gallery</a></li>
-        <li><a href="/contact">Contact</a></li>
+        <li>
+          <a href="/">
+            Home
+          </a>
+        </li>
+
+        <li>
+          <a href="/gallery">
+            Our Events
+          </a>
+        </li>
+
+        <li>
+          <a href="/studio">
+            The Gallery
+          </a>
+        </li>
+
+        <li>
+          <a href="/about">
+            About
+          </a>
+        </li>
+
+        <li>
+          <a href="/contact">
+            Contact
+          </a>
+        </li>
       </ul>
     </nav>
 
     <main>
+
+      <!-- OUR EVENTS -->
       <article id="our-events">
+
         <header>
-          <h2>Our Events</h2>
+          <h2>
+            Our Events
+          </h2>
         </header>
 
         <p>
@@ -161,7 +270,10 @@
         </p>
 
         <section>
-          <h3>Integration Day</h3>
+          <h3>
+            Integration Day
+          </h3>
+
           <p>
             Integration Day takes place on 30 September and is part of the
             CPS ENSI event collection.
@@ -169,7 +281,10 @@
         </section>
 
         <section>
-          <h3>First Camp</h3>
+          <h3>
+            First Camp
+          </h3>
+
           <p>
             First Camp takes place on 14–15 November and brings together
             CPS members through shared club activities and experiences.
@@ -177,7 +292,10 @@
         </section>
 
         <section>
-          <h3>Second Camp</h3>
+          <h3>
+            Second Camp
+          </h3>
+
           <p>
             Second Camp takes place on 10–11 April and continues the CPS
             community experience through club activities and memorable moments.
@@ -185,54 +303,84 @@
         </section>
 
         <section>
-          <h3>Tribute Day</h3>
+          <h3>
+            Tribute Day
+          </h3>
+
           <p>
             Tribute Day, dedicated to the cleaning ladies, takes place on
             1 February and is included among the CPS ENSI highlighted events.
           </p>
         </section>
+
       </article>
 
+
+      <!-- THE GALLERY -->
       <article id="cps-gallery">
+
         <header>
-          <h2>The Gallery</h2>
+          <h2>
+            The Gallery
+          </h2>
         </header>
 
         <p>
           The CPS Gallery presents club memories through a floating,
-          interactive monitor tower. Selecting a monitor opens a CPS photo
-          while preserving the immersive camera movement and gallery experience.
+          interactive monitor tower.
         </p>
 
         <p>
-          The gallery contains photos from CPS activities, events and shared
-          community moments.
+          Selecting a monitor opens a CPS photo while preserving
+          the immersive camera movement and gallery experience.
         </p>
+
+        <p>
+          The gallery contains photos from CPS activities,
+          events and shared community moments.
+        </p>
+
       </article>
 
+
+      <!-- ABOUT -->
       <article id="about-cps">
+
         <header>
-          <h2>About CPS ENSI</h2>
+          <h2>
+            About CPS ENSI
+          </h2>
         </header>
 
         <p>
           CPS ENSI is represented on this website through its events,
-          gallery, members and community activities. The interactive experience
-          combines the club's memories with a creative 3D presentation.
+          gallery, members and community activities.
         </p>
+
+        <p>
+          The interactive experience combines the club's memories
+          with a creative 3D presentation.
+        </p>
+
       </article>
 
+
+      <!-- CONTACT -->
       <article id="contact-cps">
+
         <header>
-          <h2>Connect with CPS ENSI</h2>
+          <h2>
+            Connect with CPS ENSI
+          </h2>
         </header>
 
         <p>
-          Follow CPS ENSI on its official social platforms for activities,
-          event updates and community content.
+          Follow CPS ENSI on its official social platforms
+          for activities, event updates and community content.
         </p>
 
         <ul>
+
           <li>
             <a
               href="https://www.facebook.com/CPSENSI"
@@ -252,17 +400,30 @@
               CPS ENSI on Instagram
             </a>
           </li>
+
         </ul>
+
       </article>
+
     </main>
+
   </div>
 
+
+  <!-- JavaScript disabled fallback -->
   <noscript>
     Please enable JavaScript to experience the interactive CPS ENSI website.
   </noscript>
 
+
+  <!-- React Application -->
   <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
+
+  <script
+    type="module"
+    src="/src/main.jsx"
+  ></script>
+
 </body>
 
 </html>
