@@ -389,27 +389,17 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
 
             <Text
                 ref={motto1Ref}
-                position={[0, 0, 0.1]}
-                fontSize={0.28}
-                color="#555555"
+                position={[0, -1.15, 0.1]}
+                fontSize={0.42}
+                lineHeight={1.18}
+                maxWidth={8.6}
+                textAlign="center"
+                color="#3f3f3f"
                 anchorX="center"
                 anchorY="middle"
                 font="/fonts/CabinSketch-Regular.ttf"
             >
-                {`#CPS_ENSI
-#CPS_Coeur_De_l_ENSI`}
-            </Text>
-
-            <Text
-                ref={motto2Ref}
-                position={[0, -0.5, 0]}
-                fontSize={0.28}
-                color="#555555"
-                anchorX="center"
-                anchorY="middle"
-                font="/fonts/CabinSketch-Regular.ttf"
-            >
-                #By_Lifting_Others_We_Rise
+                {`Founded at ENSI in 2011 and supported by the Tunisian Red Crescent (Manouba), CPS isn't just a club, it's the beating heart of ENSI. Partnering with trusted civil organizations, we are dedicated to restoring dignity, spreading joy, and leaving no one behind.`}
             </Text>
         </group>
     );
@@ -888,18 +878,7 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
                 anchorY="middle"
                 font="/fonts/RubikScribble-Regular.ttf"
             >
-                OUR EVENTS
-            </Text>
-
-            <Text
-                position={[0, 4.2, 0.3]}
-                fontSize={0.35}
-                color="#555555"
-                anchorX="center"
-                anchorY="middle"
-                font="/fonts/CabinSketch-Regular.ttf"
-            >
-                Moments we created together
+                OUR Axes & Poles
             </Text>
 
             <group ref={campsRef} position={[-3.5, -1, 0]}>
