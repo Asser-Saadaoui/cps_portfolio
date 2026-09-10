@@ -12,10 +12,10 @@ import CorridorDecorations from './CorridorDecorations';
 
 /**
  * CorridorSegment Component
- * 
+ *
  * A single repeatable chunk of the infinite corridor.
  * Each segment contains: walls, avatar, ITOM text, doors, decorations.
- * 
+ *
  * Segment length: 80 units
  * Positioned based on segmentIndex * segmentLength
  */
@@ -25,9 +25,12 @@ const SEGMENT_LENGTH = 80;
 const WALL_X_OUTER = 3.5;
 const WALL_X_INNER = 1.7;
 const DOOR_Z_SPAN = 4;
-// Angle of the wall relative to the corridor axis
-const WALL_ANGLE = Math.atan2(WALL_X_OUTER - WALL_X_INNER, DOOR_Z_SPAN);
 
+// Angle of the wall relative to the corridor axis
+const WALL_ANGLE = Math.atan2(
+    WALL_X_OUTER - WALL_X_INNER,
+    DOOR_Z_SPAN
+);
 
 const CorridorSegment = ({
     segmentIndex = 0,
@@ -44,15 +47,19 @@ const CorridorSegment = ({
     // Door positions within this segment (relative to segment start)
     const doors = useMemo(() => {
         const doorDefs = [
+            // 1st door: ABOUT
             {
-                id: `gallery-${segmentIndex}`,
-                roomId: 'gallery',
+                id: `about-${segmentIndex}`,
+                roomId: 'about',
                 relativeZ: -18,
                 side: 'left',
-                label: 'THE GALLERY',
-                icon: '◈',
-                color: '#f5efe6'
+                label: 'THE ABOUT',
+                icon: '★',
+                color: '#efe6f5',
+                enterDistance: 25 // Enter deep into the room (clouds are far back)
             },
+
+            // 2nd door: STUDIO
             {
                 id: `studio-${segmentIndex}`,
                 roomId: 'studio',
@@ -62,16 +69,19 @@ const CorridorSegment = ({
                 icon: '▶',
                 color: '#e6f5ef'
             },
+
+            // 3rd door: GALLERY / EVENTS
             {
-                id: `about-${segmentIndex}`,
-                roomId: 'about',
+                id: `gallery-${segmentIndex}`,
+                roomId: 'gallery',
                 relativeZ: -48,
                 side: 'left',
-                label: 'THE ABOUT',
-                icon: '★',
-                color: '#efe6f5',
-                enterDistance: 25 // Enter deep into the room (clouds are far back)
+                label: 'THE GALLERY',
+                icon: '◈',
+                color: '#f5efe6'
             },
+
+            // 4th door: CONTACT
             {
                 id: `connect-${segmentIndex}`,
                 roomId: 'contact',
@@ -85,17 +95,14 @@ const CorridorSegment = ({
 
         return doorDefs.map(def => {
             // Calculate adjusted Position and Rotation for Sawtooth Walls
-            const xBase = (WALL_X_OUTER + WALL_X_INNER) / 2; // Midpoint of the angled wall
+            const xBase = (WALL_X_OUTER + WALL_X_INNER) / 2;
             const xPos = def.side === 'left' ? -xBase : xBase;
 
-            // Rotation:
-            // Left Wall: Normal was (1,0,0) [RotY 90]. Now angle it towards camera (+Z).
-            // Rotate Clockwise by WALL_ANGLE.
-            // Right Wall: Normal was (-1,0,0) [RotY -90]. Angle towards camera (+Z).
-            // Rotate Counter-Clockwise by WALL_ANGLE.
+            const baseRot =
+                def.side === 'left' ? Math.PI / 2 : -Math.PI / 2;
 
-            const baseRot = def.side === 'left' ? Math.PI / 2 : -Math.PI / 2;
-            const rotOffset = def.side === 'left' ? -WALL_ANGLE : WALL_ANGLE;
+            const rotOffset =
+                def.side === 'left' ? -WALL_ANGLE : WALL_ANGLE;
 
             return {
                 ...def,
@@ -108,7 +115,6 @@ const CorridorSegment = ({
     return (
         <group position={[0, 0, 0]}>
             {/* === CORRIDOR WALLS === */}
-            {/* Pass door positions so walls can generate gaps/angles correctly */}
             <CorridorWalls
                 zStart={zOffset}
                 length={SEGMENT_LENGTH}
@@ -116,19 +122,14 @@ const CorridorSegment = ({
                 zClip={zClip}
             />
 
-            {/* === WELCOME AREA (Start of segment) - MOVED CLOSER === */}
+            {/* === WELCOME AREA === */}
             <group position={[0, 0, zOffset - 2]}>
-                {/* ITOM Text - centered (ITOM letters adjusted internally) */}
                 <HeroText position={[0, -0.1, -0.5]} />
 
-                {/* Avatar - center */}
                 <Avatar position={[0, -0.61, -0.3]} />
 
-
-                {/* Doodles around avatar */}
                 <Doodles />
 
-                {/* Segment number (debug - can remove later) */}
                 <Text
                     position={[1.7, 1.4, 0.3]}
                     fontSize={0.12}
@@ -139,8 +140,7 @@ const CorridorSegment = ({
                 </Text>
             </group>
 
-            {/* === DOOR SECTIONS (wall + door + label as one unit) === */}
-            {/* Hidden during entrance animation for segment -1 */}
+            {/* === DOOR SECTIONS === */}
             {!hideSegmentDoors && doors.map((door) => (
                 <DoorSection
                     key={door.id}
@@ -173,7 +173,7 @@ const CorridorSegment = ({
                 setCameraOverride={setCameraOverride}
             />
 
-            {/* === SEGMENT END DOORS (hidden during entrance) === */}
+            {/* === SEGMENT END DOORS === */}
             {!hideSegmentDoors && (
                 <SegmentDoors
                     position={[0, 0, zOffset - SEGMENT_LENGTH + 5]}
@@ -186,5 +186,11 @@ const CorridorSegment = ({
 
 const MemoizedCorridorSegment = memo(CorridorSegment);
 
-export { SEGMENT_LENGTH, WALL_X_OUTER, WALL_X_INNER, DOOR_Z_SPAN };
+export {
+    SEGMENT_LENGTH,
+    WALL_X_OUTER,
+    WALL_X_INNER,
+    DOOR_Z_SPAN
+};
+
 export default MemoizedCorridorSegment;
