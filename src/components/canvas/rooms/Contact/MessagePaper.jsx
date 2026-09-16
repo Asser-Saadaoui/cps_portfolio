@@ -683,7 +683,7 @@ const MessagePaper = ({ position = [0, 0.05, 2], onSend }) => {
                         anchorX="center"
                         anchorY="middle"
                     >
-                        Message sent! ✓
+                        Message sent!
                     </Text>
                 )}
 

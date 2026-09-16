@@ -1,6 +1,7 @@
 import { useMemo, memo } from 'react';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
+import FONT_URL from '@fontsource/inter/files/inter-latin-400-normal.woff';
 
 import CorridorWalls from './CorridorWalls';
 import DoorSection from './DoorSection';
@@ -135,6 +136,7 @@ const CorridorSegment = ({
                     fontSize={0.12}
                     color="#ccc"
                     anchorX="center"
+                    font={FONT_URL}
                 >
                     #{segmentIndex}
                 </Text>

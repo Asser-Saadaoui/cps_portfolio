@@ -1013,7 +1013,7 @@ const CorridorDecorations = ({
             },
 
             // =============================================
-            // FRAME 4 — CPS GROUP PHOTO
+            // FRAME 4 — JOIN US FLYER
             // =============================================
 
             {
@@ -1047,18 +1047,17 @@ const CorridorDecorations = ({
                 imageHeight:
                     1.12,
 
-                // Preserve aspect ratio while filling the frame
+                // Show the whole flyer (title, QR code, and social handles)
+                // without cropping any of it
                 imageFit:
-                    'cover',
+                    'contain',
 
-                // Keep the image horizontally centered
+                // Keep the image centered
                 imageFocusX:
                     0.5,
 
-                // Show more of the upper part of the group photo
-                // so faces near the top are not cropped.
                 imageFocusY:
-                    0.72,
+                    0.5,
 
                 offsetFromWall:
                     0.1,

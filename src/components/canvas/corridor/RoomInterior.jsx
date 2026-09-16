@@ -3,6 +3,8 @@ import { Text } from '@react-three/drei';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 
+const TITLE_FONT_URL = '/fonts/CabinSketch-Bold.ttf';
+
 // Eagerly import room components - textures are preloaded during the preloader phase
 import GalleryRoom from '../rooms/Gallery/GalleryRoom';
 import StudioRoom from '../rooms/Studio/StudioRoom';
@@ -277,6 +279,7 @@ const RoomInterior = memo(({ label, showRoom, onReady, isExiting }) => {
                                 anchorY="middle"
                                 maxWidth={roomWidth * 0.8}
                                 textAlign="center"
+                                font={TITLE_FONT_URL}
                             >
                                 {label}
                             </Text>
@@ -290,6 +293,7 @@ const RoomInterior = memo(({ label, showRoom, onReady, isExiting }) => {
                                 anchorY="middle"
                                 maxWidth={roomWidth * 0.7}
                                 textAlign="center"
+                                font={TITLE_FONT_URL}
                             >
                                 {SUBTITLES[label] || ''}
                             </Text>
